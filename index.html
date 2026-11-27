@@ -646,6 +646,18 @@ button:active{
     font-weight:bold;
 }
 
+	#testMessage{
+    min-height:25px;
+    margin-top:15px;
+    text-align:center;
+    font-weight:bold;
+}
+
+/* フリーモードボタン */
+.free-button{
+    background:#00a6a6;
+}
+
 		
 </style>
 </head>
@@ -1199,7 +1211,6 @@ button:active{
 
 		<!--８ページ目：選手交代-->
 
-		<!--９ページ目：得点-->
 		
 <!-- ９ページ目：得点 -->
 <section id="scorePage">
@@ -1209,19 +1220,19 @@ button:active{
     <div class="score-area">
 
         <!-- 左：自チーム -->
-        <div class="team-box my-team">
+       <div id="leftTeamBox" class="team-box my-team">
 
-            <div id="leftScore" class="score-display">
+        <div id="leftScore" class="score-display">
                 0
-            </div>
+        </div>
 
-            <div class="score-control">
+        <div class = "score-control">
 
-                <button onclick="changeLeftScore(1)">
+                <button type="button" onclick="changeLeftScore(1)">
                     +1
                 </button>
 
-                <button onclick="changeLeftScore(-1)">
+                <button type="button" onclick="changeLeftScore(-1)">
                     -1
                 </button>
 
@@ -1229,19 +1240,19 @@ button:active{
         </div>
 
         <!-- 右：相手チーム -->
-        <div class="team-box opponent-team">
+        <div id="rightTeamBox" class="team-box opponent-team">
 
-            <div id="rightScore" class="score-display">
+           <div id="rightScore" class="score-display">
                 0
             </div>
 
             <div class="score-control">
 
-                <button onclick="changeRightScore(1)">
+                <button type="button" onclick="changeRightScore(1)">
                     +1
                 </button>
 
-                <button onclick="changeRightScore(-1)">
+                <button type="button" onclick="changeRightScore(-1)">
                     -1
                 </button>
 
@@ -1542,6 +1553,11 @@ button:active{
 スポーツ
 選手交代：H
 得点板：I
+コートチェンジ
+右チーム+:ZT
+	   -:ZJ
+左チーム+:ZW
+       -:ZX
 ブザー：M
 
 フリーモード:J
@@ -1550,6 +1566,10 @@ button:active{
 色設定:K
 明るさ変更:L
 ボードー初期化:N
+
+変更:O
+選択:P
+決定:Q
 
 モード変更:Z
 */
@@ -1761,11 +1781,20 @@ function onDisconnected(){
     document.getElementById("sensorPage")
         .style.display = "none";
 
-	document.getElementById("sportPage")
-		.style.display = "none";
-
     document.getElementById("timerKeypadArea")
         .style.display = "none";
+
+	document.getElementById("sportsPage")
+    .style.display = "none";
+
+	document.getElementById("scorePage")
+    .style.display = "none";
+
+	document.getElementById("settingPage")
+    .style.display = "none";
+
+	document.getElementById("colorsettingPage")
+    .style.display = "none";
 
     document.getElementById("modePage")
         .style.display = "block";
@@ -1878,7 +1907,7 @@ async function selectClockMode(mode){
 
         if(mode === "stopwatch"){
 
-            await sendBLE("B");
+            await sendBLE("ZB");
 
             document.getElementById("clockPage")
                 .style.display = "none";
@@ -1888,7 +1917,7 @@ async function selectClockMode(mode){
 
         }else if(mode === "timer"){
 
-            await sendBLE("C");
+            await sendBLE("ZC");
 
             timerMinutes = 0;
             timerSeconds = 0;
@@ -1924,7 +1953,7 @@ async function sendClockMode(){
 
     try{
 
-        await sendBLE("A");
+        await sendBLE("ZA");
 
         alert(
             "時計モード信号「A」を送信しました"
@@ -1945,7 +1974,7 @@ async function toggleStopwatch(){
 
     try{
 
-        await sendBLE("S");
+        await sendBLE("ZS");
 
         stopwatchRunning =
             !stopwatchRunning;
@@ -1979,7 +2008,7 @@ async function resetStopwatch(){
 
     try{
 
-        await sendBLE("R");
+        await sendBLE("ZR");
 
         stopwatchRunning = false;
 
@@ -2395,14 +2424,14 @@ async function changeLeftScore(amount){
 
         if(amount === 1){
 
-            await sendBLE("T");
+            await sendBLE("ZT");
             leftScore++;
 
         }else{
 
             if(leftScore === 0) return;
 
-            await sendBLE("J");
+            await sendBLE("ZJ");
             leftScore--;
         }
 
@@ -2425,14 +2454,14 @@ async function changeRightScore(amount){
 
         if(amount === 1){
 
-            await sendBLE("W");
+            await sendBLE("ZW");
             rightScore++;
 
         }else{
 
             if(rightScore === 0) return;
 
-            await sendBLE("X");
+            await sendBLE("ZX");
             rightScore--;
         }
 
@@ -2453,7 +2482,28 @@ async function changeCourt(){
 
     try{
 
-        await sendBLE("O");
+        await sendBLE("ZO");
+		
+		/*得点チェンジ*/
+		const temporaryScore = leftScore;
+
+		leftScore = rightScore;
+		rightScore = temporaryScore;
+
+		updateScoreDisplay();
+
+		/*枠チェンジ*/
+		const leftBox = 
+			document.getElementById("leftTeamBox");
+
+		const rightBox = 
+			document.getElementById("rightTeamBox");
+
+		leftBox.classList.toggle("my-team");
+		leftBox.classList.toggle("opponent-team");
+
+		rightBox.classList.toggle("my-team");
+		rightBox.classList.toggle("opponent-team");
 
     }catch(error){
 
@@ -2493,7 +2543,7 @@ async function selectSportsMode(mode){
         if(mode === "score"){
 
             // 得点モード信号「I」を送信
-            await sendBLE("I");
+            await sendBLE("ZI");
 
             // 得点を初期化
             leftScore = 0;
@@ -2801,6 +2851,8 @@ function selectColorMode(){
 /* フリーモードを開く　*/
 async function selectFreeMode(){
 
+	try{
+
 	await sendBLE("Z");
 
 	testInputValue = "";
@@ -2810,6 +2862,13 @@ async function selectFreeMode(){
 		.style.display = "none";
 	document.getElementById("freePage")
 		.style.display = "block";
+	}catch(error){
+	
+alert(
+	"フリーモードを開けませんでした。\n" +
+	error.message
+	 );
+   }
 }
 
 /* フリーモードの数字表示を更新 */
@@ -2862,7 +2921,10 @@ function deleteTestKey(){
 		
 /* フリーモードからメインメニューに戻る */
 	function backToMainMenuFromTest(){
-	
+
+	testInputValue = "";
+	updateTestDisplay();
+		
 	document.getElementById("freePage")
 		.style.display = "none";
 	document.getElementById("modePage")
