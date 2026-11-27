@@ -3154,15 +3154,42 @@ function selectColorMode(){
         .style.display = "block";
 }
 
+/*色設定*/
+/*白*/
+async function selectWhiteMode(){
+    await sendColor("Za");
+}
+/*ピンク*/
+async function selectPinkMode(){
+	await sendColer("Zb")
+/*赤*/
+async function selectRedMode(){
+	await sendColer("Zc")
+/*オレンジ*/
+async function selectOrangeMode(){
+	await sendColoer("Zd")	
+/*黄色*/
+async function selectYellowMode(){
+	await sendColoer("Ze")
+/*緑*/
+async function selectGreenMode(){
+	await sendColoer("Zf")
+/*水色*/
+async function selectLightBlueMode(){
+	await sendColoer("Zg")
+/*青*/
+async function selectBlueMode(){
+	await sendColoer("Zh")
+/*紫*/
+async function selectPurple(){
+	await sendColoer("Zi")
 	
-
-	
-	/* テスト画面からリセット信号Rを送信 */
-	async function resetTestInput(){
+/* テスト画面からリセット信号Rを送信 */
+async function resetTestInput(){
 
     try{
 
-        await sendBLE("R");
+        await sendBLE("ZR");
 
         testInputValue = "";
 
