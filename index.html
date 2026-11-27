@@ -2552,14 +2552,27 @@ async function selectSportsMode(mode){
             // 得点表示を更新
             updateScoreDisplay();
 
-            // スポーツ画面を閉じる
-            document.getElementById("sportsPage")
-                .style.display = "none";
+			/* 枠の色を初期状態に戻す */
+	const leftBox =
+    	document.getElementById("leftTeamBox");
 
-            // 得点画面を表示
-            document.getElementById("scorePage")
-                .style.display = "block";
-        }
+	const rightBox =
+    	document.getElementById("rightTeamBox");
+
+	leftBox.classList.remove("opponent-team");
+	leftBox.classList.add("my-team");
+
+	rightBox.classList.remove("my-team");
+	rightBox.classList.add("opponent-team");
+
+    // スポーツ画面を閉じる
+    document.getElementById("sportsPage")
+        .style.display = "none";
+
+    // 得点画面を表示
+    document.getElementById("scorePage")
+        .style.display = "block";
+    }
 
     }catch(error){
 
