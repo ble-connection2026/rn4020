@@ -658,6 +658,10 @@ button:active{
     background:#00a6a6;
 }
 
+.score-reset-button{
+    margin-top:15px;
+}
+
 		
 </style>
 </head>
@@ -1263,10 +1267,19 @@ button:active{
 
     <!-- コートチェンジ -->
     <button
-        class="court-change-button"
-        onclick="changeCourt()">
+        class = "court-change-button"
+        onclick = "changeCourt()">
         コートチェンジ
     </button>
+
+	<button
+		type = "button"
+		class = "reset-button score-reset-button"
+		onclick = "resetScore()"
+		>
+			得点リセット
+	</button>
+	
 
     <button
         class="back-button"
@@ -2483,7 +2496,8 @@ async function changeCourt(){
     try{
 
         await sendBLE("ZO");
-		
+
+	
 		/*得点チェンジ*/
 		const temporaryScore = leftScore;
 
@@ -2510,6 +2524,27 @@ async function changeCourt(){
         alert(
             "コートチェンジ信号を送信できませんでした\n"
             + error.message
+        );
+    }
+}
+
+/* 得点をリセット */
+async function resetScore(){
+
+    try{
+
+        await sendBLE("ZR");
+
+        leftScore = 0;
+        rightScore = 0;
+
+        updateScoreDisplay();
+
+    }catch(error){
+
+        alert(
+            "得点をリセットできませんでした\n" +
+            error.message
         );
     }
 }
