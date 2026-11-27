@@ -662,6 +662,118 @@ button:active{
     margin-top:15px;
 }
 
+/* 選手交代画面 */
+#playerPage{
+    display:none;
+}
+
+
+/* OUT・INの表示エリア */
+.player-change-area{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin:20px 0;
+}
+
+
+/* OUT・INの枠 */
+.player-change-box{
+    padding:12px;
+    border:4px solid transparent;
+    border-radius:15px;
+    color:white;
+    text-align:center;
+    cursor:pointer;
+}
+
+
+/* 左側：OUT */
+.player-out-box{
+    background:#e24b4b;
+}
+
+
+/* 右側：IN */
+.player-in-box{
+    background:#30a64a;
+}
+
+
+/* 選択中の枠 */
+.player-change-box.player-selected{
+    border-color:#ffd700;
+    box-shadow:0 0 0 3px rgba(255,215,0,0.35);
+}
+
+
+/* IN・OUTの文字 */
+.player-change-label{
+    margin-bottom:8px;
+    font-size:25px;
+    font-weight:bold;
+}
+
+
+/* 選手番号の表示 */
+.player-number-display{
+    min-height:80px;
+    padding:8px;
+    border-radius:12px;
+    color:#111;
+    background:white;
+    font-size:48px;
+    font-weight:bold;
+    line-height:64px;
+}
+
+
+/* 選手交代用テンキー */
+#playerKeypadArea{
+    display:none;
+    margin:20px 0;
+    padding:15px;
+    border:2px solid #cfd5dc;
+    border-radius:16px;
+    background:#eef1f4;
+}
+
+
+/* テンキーのタイトル */
+#playerKeypadTitle{
+    margin-bottom:12px;
+    text-align:center;
+    font-size:21px;
+    font-weight:bold;
+}
+
+
+/* 選手交代送信ボタン */
+.player-send-button{
+    width:100%;
+    min-height:70px;
+    border:none;
+    border-radius:14px;
+    color:white;
+    background:#1677ff;
+    font-size:24px;
+    font-weight:bold;
+}
+
+
+/* 選手交代リセットボタン */
+.player-reset-button{
+    margin-top:15px;
+}
+
+
+/* 選手交代メッセージ */
+#playerMessage{
+    min-height:25px;
+    margin-top:15px;
+    text-align:center;
+    font-weight:bold;
+}
 		
 </style>
 </head>
@@ -1211,11 +1323,185 @@ button:active{
 	
 			</section>
 
+<!-- 8ページ目：選手交代 -->
+<section id="playerPage">
+
+    <h1>
+        選手交代
+    </h1>
+
+    <div class="mode-title">
+        OUT・INの選手番号を入力してください
+    </div>
+
+    <div class="player-change-area">
+
+        <!-- 左側：OUT -->
+        <div
+            id="playerOutBox"
+            class="player-change-box player-out-box"
+            onclick="selectPlayerInput('out')"
+        >
+
+            <div class="player-change-label">
+                OUT
+            </div>
+
+            <div
+                id="playerOutDisplay"
+                class="player-number-display"
+            >
+                0
+            </div>
+
+        </div>
 
 
-		<!--８ページ目：選手交代-->
+        <!-- 右側：IN -->
+        <div
+            id="playerInBox"
+            class="player-change-box player-in-box"
+            onclick="selectPlayerInput('in')"
+        >
 
-		
+            <div class="player-change-label">
+                IN
+            </div>
+
+            <div
+                id="playerInDisplay"
+                class="player-number-display"
+            >
+                0
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- 選手番号入力用テンキー -->
+    <div id="playerKeypadArea">
+
+        <div id="playerKeypadTitle">
+            OUTまたはINの枠をタップしてください
+        </div>
+
+        <div class="keypad">
+
+            <button type="button" onclick="pressPlayerKey('1')">
+                1
+            </button>
+
+            <button type="button" onclick="pressPlayerKey('2')">
+                2
+            </button>
+
+            <button type="button" onclick="pressPlayerKey('3')">
+                3
+            </button>
+
+            <button type="button" onclick="pressPlayerKey('4')">
+                4
+            </button>
+
+            <button type="button" onclick="pressPlayerKey('5')">
+                5
+            </button>
+
+            <button type="button" onclick="pressPlayerKey('6')">
+                6
+            </button>
+
+            <button type="button" onclick="pressPlayerKey('7')">
+                7
+            </button>
+
+            <button type="button" onclick="pressPlayerKey('8')">
+                8
+            </button>
+
+            <button type="button" onclick="pressPlayerKey('9')">
+                9
+            </button>
+
+            <button
+                type="button"
+                class="delete-button"
+                onclick="deletePlayerKey()"
+            >
+                削除
+            </button>
+
+            <button type="button" onclick="pressPlayerKey('0')">
+                0
+            </button>
+
+            <button
+                type="button"
+                class="confirm-button"
+                onclick="confirmPlayerInput()"
+            >
+                決定
+            </button>
+
+        </div>
+
+        <button
+            type="button"
+            class="back-button"
+            onclick="closePlayerKeypad()"
+        >
+            テンキーを閉じる
+        </button>
+
+    </div>
+
+
+    <!-- 送信 -->
+    <button
+        type="button"
+        class="player-send-button"
+        onclick="sendPlayerChange()"
+    >
+        選手交代を送信
+    </button>
+
+
+    <!-- 入力リセット -->
+    <button
+        type="button"
+        class="reset-button player-reset-button"
+        onclick="resetPlayerInput()"
+    >
+        入力リセット
+    </button>
+
+    <div id="playerMessage"></div>
+
+
+    <!-- スポーツ画面へ戻る -->
+    <button
+        type="button"
+        class="back-button"
+        onclick="backToSportsFromPlayer()"
+    >
+        スポーツ画面へ戻る
+    </button>
+
+
+    <!-- メインメニューへ戻る -->
+    <button
+        type="button"
+        class="back-button main-menu-button"
+        onclick="backToMainMenuFromPlayer()"
+    >
+        メインメニューへ戻る
+    </button>
+
+</section>
+
+
 <!-- ９ページ目：得点 -->
 <section id="scorePage">
 
