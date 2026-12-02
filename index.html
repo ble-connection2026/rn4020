@@ -1899,6 +1899,10 @@ let timerInputTarget = "";
 /*フリーモードを開く*/
 let testInputValue = "";
 
+/*選手交代*/
+let playerInValue = "";
+let playerOutValue = "";
+let playerInputTaget = "";
 
 /* 状態表示 */
 function setStatus(text, type = ""){
@@ -2384,7 +2388,7 @@ async function changeTimerSeconds(amount){
         if(amount > 0){
 
             /* 秒を15増やす信号 */
-            await sendBLE("W");
+            await sendBLE("ZW");
 
             timerSeconds += 15;
 
@@ -2409,7 +2413,7 @@ async function changeTimerSeconds(amount){
             }
 
             /* 秒を15減らす信号。xは小文字 */
-            await sendBLE("x");
+            await sendBLE("Zx");
 
             timerSeconds -= 15;
 
@@ -2578,7 +2582,7 @@ async function toggleTimer(){
 
     try{
 
-        await sendBLE("S");
+        await sendBLE("ZS");
 
         timerRunning =
             !timerRunning;
@@ -2612,7 +2616,7 @@ async function resetTimer(){
 
     try{
 
-        await sendBLE("R");
+        await sendBLE("ZR");
 
         timerMinutes = 0;
         timerSeconds = 0;
@@ -2653,22 +2657,22 @@ async function selectSensorMode(mode){
 
     if(mode === "temperature"){
 
-        signal = "D";
+        signal = "ZD";
         modeTitle = "温度";
 
     }else if(mode === "humidity"){
 
-        signal = "G";
+        signal = "ZG";
         modeTitle = "湿度";
 
     }else if(mode === "pressure"){
 
-        signal = "E";
+        signal = "ZE";
         modeTitle = "気圧";
 
     }else if(mode === "altitude"){
 
-        signal = "F";
+        signal = "ZF";
         modeTitle = "高度";
 
     }else{
@@ -2904,9 +2908,37 @@ async function selectSportsMode(mode){
     }
 }
 
+/*選手交代*/
+/*out・on*/
+function updatePlayerDisplay(){
 
+	document.getElementById("PlayerOutDisplay")
+		.textContent = PlayerOutValue || "0";
 
+	document.getElementById("playerInDisplay")
+		.textContent = PlayerInValue  || "0";
+}
 
+/*In・Outの入力枠を選択*/
+function selectPlayerInput(target){
+
+	playerInputTarget = target;
+
+const outBox = document.getElementById("playerOutBox");
+const inBox  = document.getElementById("playerInBox");
+
+/*選択状態解除*/
+outBox.classList.remove("Player-selected");
+inBox.classList.remove("player-selected");
+
+if(target === "out"){
+	outBox.classList.add("player-selected");
+
+document.getElementById("playerKeypadTitle")
+			.textContent = OUTの選手番号を入力;
+}else if(target === "in"){
+	inBox.classList.add("player-selected");
+	
 /* 通常テンキーの数字入力 */
 function pressKey(key){
 
@@ -2982,7 +3014,7 @@ async function sendBuzzer(){
 
     try{
 
-        await sendBLE("M");
+        await sendBLE("ZM");
 
         showMessage(
             "ブザー信号「M」を送信しました"
