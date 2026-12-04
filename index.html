@@ -1854,7 +1854,7 @@ button:active{
 得点板：I
 コートチェンジ
 右チーム+:ZT
-	   -:ZJ
+	   -:ZU
 左チーム+:ZW
        -:ZX
 ブザー：M
@@ -2363,7 +2363,7 @@ async function changeTimerMinutes(amount){
             }
 
             /* 分を1減らす信号 */
-            await sendBLE("ZJ");
+            await sendBLE("ZU");
 
             timerMinutes -= 1;
         }
@@ -2734,7 +2734,7 @@ async function changeLeftScore(amount){
 
             if(leftScore === 0) return;
 
-            await sendBLE("ZJ");
+            await sendBLE("ZU");
             leftScore--;
         }
 
@@ -3149,7 +3149,9 @@ async function sendPlayerChange(){
 
 
 /* 選手交代の入力をリセット */
-function resetPlayerInput(){
+async function resetPlayerInput(){
+	
+	await sendBLE("ZR");
 
     playerOutValue = "";
     playerInValue = "";
