@@ -774,7 +774,49 @@ button:active{
     text-align:center;
     font-weight:bold;
 }
-		
+
+/* 色設定のセグメント選択 */
+.segment-navigation{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin:20px 0;
+}
+
+.segment-navigation button{
+    min-height:65px;
+    border:none;
+    border-radius:14px;
+    color:white;
+    font-size:21px;
+    font-weight:bold;
+}
+
+.segment-prev-button{
+    background:#777;
+}
+
+.segment-next-button{
+    background:#1677ff;
+}
+
+#segmentPosition{
+    margin:15px 0;
+    padding:12px;
+    border:2px solid #cfd5dc;
+    border-radius:12px;
+    background:white;
+    text-align:center;
+    font-size:19px;
+    font-weight:bold;
+}
+
+#colorMessage{
+    min-height:25px;
+    margin:12px 0;
+    text-align:center;
+    font-weight:bold;
+}
 </style>
 </head>
 
@@ -1745,16 +1787,30 @@ button:active{
 				>
 				メインメニューに戻る
 				</button>
-
-
+			
 		</section>
 
+<!-- セグメント選択 -->
+<div id = "segment-navigation">
 
+	<button
+		type = "button"
+		class = "segment-prev-button"
+		onclick = "selectPreviousSegment()"
+	>
+		前へ
+	</button>
 
-
-			
-		<!-- ページ目：フリーモード -->
-		<section id="freePage">
+	<button
+		type = "button"
+		class = "segment-prev-button"
+		onclick = "selectPreviousSegment()"
+	>
+		次へ
+	</button>
+	
+<!-- ページ目：フリーモード -->
+<section id="freePage">
 
     	<h1>
         	フリーモード
@@ -1903,6 +1959,8 @@ let testInputValue = "";
 let playerInValue = "";
 let playerOutValue = "";
 let playerInputTarget = "";
+
+/*セグメント*/
 
 /* 状態表示 */
 function setStatus(text, type = ""){
