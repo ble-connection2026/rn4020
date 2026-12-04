@@ -1359,7 +1359,7 @@ button:active{
 
         <!-- 右側：IN -->
         <div
-            id="playerInBox"
+			id="playerInBox"
             class="player-change-box player-in-box"
             onclick="selectPlayerInput('in')"
         >
@@ -1902,7 +1902,7 @@ let testInputValue = "";
 /*選手交代*/
 let playerInValue = "";
 let playerOutValue = "";
-let playerInputTaget = "";
+let playerInputTarget = "";
 
 /* 状態表示 */
 function setStatus(text, type = ""){
@@ -2865,80 +2865,368 @@ async function selectSportsMode(mode){
 
     try{
 
-        if(mode === "score"){
+        if(mode === "player"){
 
-            // 得点モード信号「I」を送信
+            await sendBLE("ZH");
+
+            playerOutValue = "";
+            playerInValue = "";
+            playerInputTarget = "";
+
+            updatePlayerDisplay();
+            closePlayerKeypad();
+
+            document.getElementById("playerMessage")
+                .textContent = "";
+
+            document.getElementById("sportsPage")
+                .style.display = "none";
+
+            document.getElementById("playerPage")
+                .style.display = "block";
+
+        }else if(mode === "score"){
+
             await sendBLE("ZI");
 
-            // 得点を初期化
             leftScore = 0;
             rightScore = 0;
 
-            // 得点表示を更新
             updateScoreDisplay();
 
-			/* 枠の色を初期状態に戻す */
-	const leftBox =
-    	document.getElementById("leftTeamBox");
+            const leftBox =
+                document.getElementById("leftTeamBox");
 
-	const rightBox =
-    	document.getElementById("rightTeamBox");
+            const rightBox =
+                document.getElementById("rightTeamBox");
 
-	leftBox.classList.remove("opponent-team");
-	leftBox.classList.add("my-team");
+            leftBox.classList.remove("opponent-team");
+            leftBox.classList.add("my-team");
 
-	rightBox.classList.remove("my-team");
-	rightBox.classList.add("opponent-team");
+            rightBox.classList.remove("my-team");
+            rightBox.classList.add("opponent-team");
 
-    // スポーツ画面を閉じる
-    document.getElementById("sportsPage")
-        .style.display = "none";
+            document.getElementById("sportsPage")
+                .style.display = "none";
 
-    // 得点画面を表示
-    document.getElementById("scorePage")
-        .style.display = "block";
-    }
+            document.getElementById("scorePage")
+                .style.display = "block";
+        }
 
     }catch(error){
 
         alert(
-            "得点モードの信号を送信できませんでした\n"
-            + error.message
+            "スポーツモードを開けませんでした。\n" +
+            error.message
         );
     }
 }
 
-/*選手交代*/
-/*out・on*/
+/* 選手交代 */
+
+/* OUT・INの表示を更新 */
 function updatePlayerDisplay(){
 
-	document.getElementById("PlayerOutDisplay")
-		.textContent = PlayerOutValue || "0";
+    document.getElementById("playerOutDisplay")
+        .textContent = playerOutValue || "0";
 
-	document.getElementById("playerInDisplay")
-		.textContent = PlayerInValue  || "0";
+    document.getElementById("playerInDisplay")
+        .textContent = playerInValue || "0";
 }
 
-/*In・Outの入力枠を選択*/
+
+/* IN・OUTの入力枠を選択 */
 function selectPlayerInput(target){
 
-	playerInputTarget = target;
+    playerInputTarget = target;
 
-const outBox = document.getElementById("playerOutBox");
-const inBox  = document.getElementById("playerInBox");
+    const outBox =
+        document.getElementById("playerOutBox");
 
-/*選択状態解除*/
-outBox.classList.remove("Player-selected");
-inBox.classList.remove("player-selected");
+    const inBox =
+        document.getElementById("playerInBox");
 
-if(target === "out"){
-	outBox.classList.add("player-selected");
+    /* 選択状態を解除 */
+    outBox.classList.remove("player-selected");
+    inBox.classList.remove("player-selected");
 
-document.getElementById("playerKeypadTitle")
-			.textContent = OUTの選手番号を入力;
-}else if(target === "in"){
-	inBox.classList.add("player-selected");
-	
+    if(target === "out"){
+
+        outBox.classList.add("player-selected");
+
+        document.getElementById("playerKeypadTitle")
+            .textContent = "OUTの選手番号を入力";
+
+    }else if(target === "in"){
+
+        inBox.classList.add("player-selected");
+
+        document.getElementById("playerKeypadTitle")
+            .textContent = "INの選手番号を入力";
+
+    }else{
+
+        return;
+    }
+
+    /* テンキーを表示 */
+    document.getElementById("playerKeypadArea")
+        .style.display = "block";
+}
+
+
+/* 選手番号を入力 */
+function pressPlayerKey(key){
+
+    if(playerInputTarget === "out"){
+
+        if(playerOutValue.length >= 2){
+
+            showPlayerMessage(
+                "OUTの番号は2桁までです",
+                true
+            );
+
+            return;
+        }
+
+        playerOutValue += key;
+
+    }else if(playerInputTarget === "in"){
+
+        if(playerInValue.length >= 2){
+
+            showPlayerMessage(
+                "INの番号は2桁までです",
+                true
+            );
+
+            return;
+        }
+
+        playerInValue += key;
+    }
+
+    updatePlayerDisplay();
+}
+
+
+/* 選択中の番号を1文字削除 */
+function deletePlayerKey(){
+
+    if(playerInputTarget === "out"){
+
+        playerOutValue =
+            playerOutValue.slice(0, -1);
+
+    }else if(playerInputTarget === "in"){
+
+        playerInValue =
+            playerInValue.slice(0, -1);
+    }
+
+    updatePlayerDisplay();
+}
+
+
+/* 入力を決定 */
+function confirmPlayerInput(){
+
+    if(playerInputTarget === "out"){
+
+        if(playerOutValue.length === 0){
+
+            showPlayerMessage(
+                "OUTの番号を入力してください",
+                true
+            );
+
+            return;
+        }
+
+    }else if(playerInputTarget === "in"){
+
+        if(playerInValue.length === 0){
+
+            showPlayerMessage(
+                "INの番号を入力してください",
+                true
+            );
+
+            return;
+        }
+
+    }else{
+
+        return;
+    }
+
+    closePlayerKeypad();
+
+    showPlayerMessage(
+        "選手番号を決定しました"
+    );
+}
+
+/* 選手交代データを送信 */
+async function sendPlayerChange(){
+
+    if(playerOutValue.length === 0){
+
+        showPlayerMessage(
+            "OUTの番号を入力してください",
+            true
+        );
+
+        return;
+    }
+
+    if(playerInValue.length === 0){
+
+        showPlayerMessage(
+            "INの番号を入力してください",
+            true
+        );
+
+        return;
+    }
+
+    if(Number(playerOutValue) === Number(playerInValue)){
+
+        showPlayerMessage(
+            "OUTとINには別の番号を入力してください",
+            true
+        );
+
+        return;
+    }
+
+    try{
+
+        /* 1桁の場合は先頭に0を付ける */
+        const inNumber =
+            playerInValue.padStart(2, "0");
+
+        const outNumber =
+            playerOutValue.padStart(2, "0");
+
+        /*
+        送信形式：
+        H + IN2桁 + OUT2桁
+
+        OUT 7、IN 12の場合：H1207
+        */
+        const sendData =
+            "H" + inNumber + outNumber;
+
+        await sendBLE(sendData);
+
+        showPlayerMessage(
+            "OUT「" +
+            playerOutValue +
+            "」 IN「" +
+            playerInValue +
+            "」を送信しました"
+        );
+
+        /* 送信成功後に入力をリセット */
+        playerOutValue = "";
+        playerInValue = "";
+        playerInputTarget = "";
+
+        updatePlayerDisplay();
+        closePlayerKeypad();
+
+    }catch(error){
+
+        showPlayerMessage(
+            "選手交代を送信できませんでした：" +
+            error.message,
+            true
+        );
+    }
+}
+
+
+/* 選手交代の入力をリセット */
+function resetPlayerInput(){
+
+    playerOutValue = "";
+    playerInValue = "";
+    playerInputTarget = "";
+
+    updatePlayerDisplay();
+    closePlayerKeypad();
+
+    showPlayerMessage(
+        "入力をリセットしました"
+    );
+}
+
+
+/* 選手交代画面からスポーツ画面へ戻る */
+function backToSportsFromPlayer(){
+
+    playerOutValue = "";
+    playerInValue = "";
+    playerInputTarget = "";
+
+    updatePlayerDisplay();
+    closePlayerKeypad();
+
+    document.getElementById("playerPage")
+        .style.display = "none";
+
+    document.getElementById("sportsPage")
+        .style.display = "block";
+}
+
+
+/* 選手交代画面からメインメニューへ戻る */
+function backToMainMenuFromPlayer(){
+
+    playerOutValue = "";
+    playerInValue = "";
+    playerInputTarget = "";
+
+    updatePlayerDisplay();
+    closePlayerKeypad();
+
+    document.getElementById("playerPage")
+        .style.display = "none";
+
+    document.getElementById("modePage")
+        .style.display = "block";
+}
+
+
+/* テンキーを閉じる */
+function closePlayerKeypad(){
+
+    playerInputTarget = "";
+
+    document.getElementById("playerKeypadArea")
+        .style.display = "none";
+
+    document.getElementById("playerOutBox")
+        .classList.remove("player-selected");
+
+    document.getElementById("playerInBox")
+        .classList.remove("player-selected");
+}
+
+
+/* メッセージを表示 */
+function showPlayerMessage(text, isError = false){
+
+    const message =
+        document.getElementById("playerMessage");
+
+    message.textContent = text;
+
+    message.style.color =
+        isError ? "#c00000" : "#168534";
+}
 /* 通常テンキーの数字入力 */
 function pressKey(key){
 
